@@ -1,0 +1,6 @@
+.env
+.env.*
+**/node_modules
+client/dist
+server/data/app-state.json
+*.log

@@ -1,0 +1,19 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --no-audit --no-fund && npm --prefix client ci --no-audit --no-fund",
+  "buildCommand": "VITE_UDYAM_CLOUD=1 npm run build",
+  "outputDirectory": "client/dist",
+  "env": {
+    "UDYAM_CLOUD": "1",
+    "OTP_DEMO": "true"
+  },
+  "functions": {
+    "api/index.mjs": {
+      "maxDuration": 120,
+      "includeFiles": "{server/data/**,node_modules/@tesseract.js-data/eng/4.0.0_best_int/**,node_modules/tesseract.js/src/worker-script/**,node_modules/tesseract.js-core/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/index" }
+  ]
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vercel/
+server/data/app-state*.json
+*.log
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx

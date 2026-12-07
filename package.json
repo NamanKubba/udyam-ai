@@ -1,0 +1,31 @@
+{
+  "name": "udyam-ai",
+  "private": true,
+  "description": "Udyam AI - digital onboarding prototype for Airtel SYNC 2026, Track A (Project Udyam Digital)",
+  "scripts": {
+    "setup": "npm --prefix server install && npm --prefix client install",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "test": "npm --prefix server test",
+    "kyc-report": "npm --prefix server run kyc-report",
+    "eval:advisor": "npm --prefix server run eval:advisor"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.5.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "cors": "^2.8.6",
+    "csv-parse": "^7.0.3",
+    "express": "^5.3.0",
+    "groq-sdk": "^1.6.0",
+    "mongodb": "^6.20.0",
+    "multer": "^2.5.0",
+    "sharp": "^0.35.5",
+    "tesseract.js": "^7.0.0",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}
