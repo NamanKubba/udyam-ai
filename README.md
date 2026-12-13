@@ -1,28 +1,63 @@
-# Udyam AI — digital onboarding for Indian MSMEs
+# Udyam AI
 
-**Airtel SYNC 2026 · Track A: Project Udyam Digital · Team Brahmastra, Thapar Institute of Engineering and Technology**
+**Digital onboarding for Indian micro, small, and medium enterprises**
 
-A small business owner goes from *"what do I need?"* to a verified, paid, trackable order in one sitting, on a phone, in Hindi or English.
+Team Winner · Thapar Institute of Engineering and Technology · Airtel SYNC 2026, Track A (Project Udyam Digital)
 
-[Try the live demo](https://udyam-ai-2.vercel.app)
+Udyam AI brings plan discovery, quotes, document verification, and order tracking into one Hindi- and English-language web app. A business owner describes what they need, gets an eligible service bundle with a price breakdown, and follows the order from verification through activation.
 
-1. Enter a demo number between `9999999900` and `9999999999`, then enter the code displayed on the page.
-2. Ask for a plan, review the quote, and submit a demo order.
-3. Give consent and choose sample applicant **K02** to try a successful KYC check. Complete the simulated payment and open the order tracker.
+[Hosted demo](https://udyam-ai-2.vercel.app) · [Demo walkthrough](docs/demo-script.md) · [Architecture](docs/architecture.md) · [KYC results](docs/kyc-results.md)
 
-Use fictional details throughout the demo. The hosted app processes the supplied sample documents and simulates payments and notifications.
+## Try the demo
 
-| Step | What the owner does | What the system does |
-|---|---|---|
-| **1. Advise** | Chats in Hindi or English: "Dental clinic in Pune, 8 staff, need calls" | Picks out the business type, staff, sites, city and GST status, then the **rules engine** picks an eligible bundle. The AI only explains *why*. |
-| **2. Quote** | Switches add-ons on and off, changes quantities | Re-checks every change against the catalogue rules (tier, size, GSTIN, dependencies). Shows one monthly price + GST, setup fee, contract, install days. |
-| **3. Verify** | Gives consent, uploads 4 photos | Reads each document (OCR, auto-straightens tilted scans, rejects blurry ones), checks the GSTIN checksum, looks it up in the GST and Udyam registries, matches names across documents, checks the bill is under 90 days old and the signatory is authorised. Payment opens only after KYC passes. |
-| **4. Track** | Opens the order link | Shows the timeline with expected dates and simulated SMS and WhatsApp updates. |
-| **Back office** | Sales / partners | Baseline KPIs vs targets, funnel, drop reasons, escalations to field or partner, a **"who to call"** propensity list, and an audit log. |
+1. Sign in with a demo phone number from `9999999900` to `9999999999` and enter the code displayed on the page.
+2. Ask for a plan in Hindi or English. For example, enter “Dental clinic in Pune, 8 staff, one location, GST registered. Need internet and call handling.”
+3. Review the quote, adjust the quantities or add-ons, and accept it with fictional contact details.
+4. Give demo consent and select sample applicant **K02** to see a successful document check, including automatic correction of a tilted scan.
+5. Complete the test payment and open the tracker to see the order timeline.
+
+The demo uses synthetic data, mock GSTIN and Udyam registries, test payments, and simulated SMS and WhatsApp updates. Use the supplied KYC samples and fictional details.
+
+## Features
+
+| Feature | What it does |
+|---|---|
+| Bilingual advisor | Collects business type, staff count, locations, city, GST status, and service needs. The optional AI agent looks up catalogue and service information, explains recommendations, and can request a human callback. |
+| Quote builder | Checks eligibility and dependencies whenever quantities or add-ons change. Shows the recurring cost, GST, setup fees, contract terms, and estimated installation time. |
+| Smart KYC | Uses OCR, blur detection, and automatic deskew. Checks GSTIN format and checksum, looks up mock registry records, and compares names, addresses, dates, and signatory details across documents. |
+| Payment and tracker | Unlocks test payment after KYC passes. Tracks order milestones and expected dates from the catalogue. |
+| Sales dashboard | Shows funnel metrics, drop-off reasons, escalations, and an audit log. A logistic-regression model ranks 5,000 synthetic leads for sales follow-up. |
+
+## How it works
+
+```mermaid
+flowchart LR
+    Client["React web app"] --> API["Express API"]
+    API --> Advisor["Hindi / English advisor"]
+    Advisor --> Rules["Eligibility and pricing rules"]
+    Advisor --> LLM["Optional Groq or Anthropic"]
+    API --> KYC["OCR and document checks"]
+    KYC --> Registry["Mock GSTIN and Udyam registries"]
+    API --> Orders["Orders, tracker, and dashboard"]
+    Orders --> DB["MongoDB / local JSON"]
+```
+
+**Eligibility and pricing come from the rules engine.** When the optional language model extracts business details, the server checks those details against the user's message and reference data. The agent's quoted amounts are checked against pricing-tool outputs. The built-in Hindi/English parser and templates provide a fallback when the AI provider is unavailable.
+
+**Document checks run in the application.** The KYC service applies validation rules to OCR results and keeps the decision and a masked summary. See the [privacy note](docs/privacy-note.md) for how demo data is handled.
+
+| Layer | Stack |
+|---|---|
+| Web app | React, Vite |
+| API | Node.js 22, Express |
+| Storage | MongoDB, with a JSON file fallback for local use |
+| OCR and image processing | Tesseract.js, Sharp |
+| Optional AI providers | Groq, Anthropic |
+| Hosting | Vercel, with an Express serverless entry point |
 
 ## Run locally
 
-Use Node.js 22.12 or newer within the Node 22 release line, with npm.
+Use **Node.js 22.12 or later in the Node 22 release line** and npm. A basic local run uses the rules-based advisor and local JSON storage.
 
 ```bash
 npm --prefix server ci
@@ -31,71 +66,41 @@ npm run build
 npm start
 ```
 
-Open [the local app](http://localhost:8080). For hot reload, run `npm run dev:server` and `npm run dev:client` in separate terminals, then open [the Vite dev server](http://localhost:5173).
+Open [http://localhost:8080](http://localhost:8080). For hot reload, run `npm run dev:server` and `npm run dev:client` in separate terminals, then open [http://localhost:5173](http://localhost:5173).
 
-### Environment variables
+### Configuration
 
-Copy `.env.example` to `.env` to override the local defaults. Keep actual credentials in your local environment or your hosting provider's secret settings.
+Copy [`.env.example`](.env.example) to `.env` when you want to change the local defaults. Store credentials in your local or hosting environment.
 
 | Variable | Purpose |
-| --- | --- |
-| `AUTH_SECRET` | Random signing secret for login tokens |
-| `ADMIN_USER`, `ADMIN_PASSWORD` | Credentials for the initial back-office account |
-| `MONGODB_URI`, `MONGODB_DB` | Optional MongoDB connection for local development. The default local store is a JSON file. |
-| `GROQ_API_KEY`, `ANTHROPIC_API_KEY` | Optional AI providers. The rules-based advisor works without a key. |
-| `OTP_DEMO`, `TODAY`, `PORT` | Demo sign-in behavior, fixture date, and local server port |
+|---|---|
+| `AUTH_SECRET` | Signing secret for login sessions |
+| `ADMIN_USER`, `ADMIN_PASSWORD` | Initial back-office credentials |
+| `MONGODB_URI`, `MONGODB_DB` | MongoDB connection and database name |
+| `GROQ_API_KEY`, `ANTHROPIC_API_KEY` | Optional keys for the AI advisor |
+| `OTP_DEMO`, `TODAY`, `PORT` | Demo sign-in, fixed reference date for fixture checks, and local port |
 
-**Optional LLM**. Set `ANTHROPIC_API_KEY` to interpret free-form messages, including Hinglish, and explain the selected bundle. `LLM_MODEL` defaults to `claude-haiku-5-5`. The built-in Hindi and English parser and explanation templates support local use without internet access.
+For Vercel, [`vercel.json`](vercel.json) builds the React client and sends API requests to [`api/index.mjs`](api/index.mjs). Configure `MONGODB_URI`, `MONGODB_DB`, `AUTH_SECRET`, and `ADMIN_PASSWORD` in the Vercel project settings. The staff dashboard is at `/#/admin`.
 
-**AI advisor agent**. `GROQ_API_KEY` enables the Groq agent, using `GROQ_MODEL` (default `openai/gpt-oss-120b`) and a backup model when rate-limited. `ANTHROPIC_API_KEY` also supports the agent through `AGENT_MODEL` (default `claude-opus-5-5`). The agent checks cities and business types against reference data, searches the catalogue, asks the rules engine to price plans, and can request a callback. The server checks that every quoted amount comes from a tool result. The agent requires a customer session, applies per-account rate limits, and stores conversation history server-side. Customers can switch to the rules-based advisor if the provider is unavailable.
-
-How the LLM is kept from making things up (`server/src/llm.js`, `server/src/advisor.js`):
-- **Structured output** via the official Anthropic SDK: replies must match a schema, so there is no free-form JSON to mis-read.
-- **Evidence required:** for every detail it extracts, the model must quote the owner's exact words. A value is kept only if that quote is really in the message and agrees with it (the number quoted must be the number returned, cities must exist in our data, needs must be known categories, numbers must be in a sane range). Anything else is dropped and the advisor simply asks the question instead of guessing.
-- **The LLM never sets prices or picks products.** The rules engine does. The "why" text is checked before it is shown: no prices, offers, "free" or guarantees, no numbers we didn't give it, no products outside the bundle, and the right language. If it fails, the template text is used.
-- **Fallbacks:** refusals, timeouts, rate limits and malformed replies all fall back to the keyword parser and template.
-- `/api/health` reports how often each guardrail fired (`llmGuardrails`).
-
-## Tests and reports
+## Tests and demo data
 
 ```bash
-npm test             # rules engine, pricing, GSTIN checksum, Hindi/English parsing, LLM guardrails
-npm run eval:advisor # accuracy and grounding evaluation on 24 labelled messages
-npm run kyc-report   # runs Smart KYC on all 12 specimen applicants (K01–K12)
+npm test
+npm run eval:advisor
+npm run kyc-report
 ```
 
-## Hosted deployment
-
-Vercel serves the React build and routes `/api/*` to the Express function in `api/index.mjs`. The hosted demo uses sample reference data bundled with the app and stores mutable demo state in MongoDB. Configure `MONGODB_URI`, `MONGODB_DB`, `AUTH_SECRET`, and `ADMIN_PASSWORD` in Vercel. Add an AI provider key to enable the live AI advisor.
-
-Staff open the back office directly at `/#/admin`. The API requires an admin session, which expires after 30 minutes and can be revoked through logout.
+- **Tests** cover catalogue rules, pricing, GSTIN checks, bilingual parsing, and AI response validation.
+- **Advisor evaluation** uses 24 labeled messages. Provider-backed evaluation requires an API key.
+- **KYC report** covers 12 synthetic applicants. The documented run verified five and rejected seven, including fixture cases with a blurry scan, an invalid GSTIN, and outdated address proof. See the [sample-by-sample results](docs/kyc-results.md).
 
 ## Repository layout
 
+```text
+client/       React screens for the advisor, quote, KYC, tracker, and back office
+server/src/   Express API, pricing rules, OCR, AI advisor, and lead scoring
+server/data/  Synthetic catalogue, registry, lead, and document fixtures
+server/test/  Automated tests
+api/          Vercel entry point
+docs/         Architecture, demo walkthrough, KYC results, and privacy notes
 ```
-api/                 Vercel function entry point
-server/
-  src/rules.js       Eligibility + bundles + pricing (the only place prices are decided)
-  src/advisor.js     Chat state machine, Hindi/English slot extraction, optional LLM
-  src/kyc.js         OCR → field extraction → registry & cross-document checks → decision
-  src/ocr.js         tesseract.js (offline), blur detection, auto-deskew
-  src/ids.js         GSTIN checksum, OCR clean-up, Udyam format, masking, fuzzy matching
-  src/propensity.js  Logistic regression on 5,000 leads (who should field sales call?)
-  src/index.js       REST API + serves the built client
-  src/store.js       MongoDB store (orders, users, escalations, audit); JSON-file fallback when MONGODB_URI is unset
-  src/data.js        Reference data from MongoDB (catalogue, gstin_registry, udyam_registry, leads, kyc_samples);
-                     empty collections are seeded once from server/data/*.csv + kyc_documents/
-  data/              Synthetic dataset from the organisers (catalogue, leads, registries, KYC images)
-  test/              Unit tests
-client/src/pages/    Advisor, Quote, Kyc (+ payment), Tracker, Admin
-docs/                Architecture, privacy note, KYC results, demo script
-```
-
-See the [architecture](docs/architecture.md), [demo script](docs/demo-script.md), [KYC fixture results](docs/kyc-results.md), and [privacy note](docs/privacy-note.md) for more detail.
-
-## Notes on the data
-
-- Prices use the catalogue's `price_min` as the launch price, before 18% GST.
-- "Today" for date checks is **2026-07-15**, as the dataset README says (set with `TODAY`).
-- GSTINs with `X` as the 4th character are accepted, as the README says.
-- All data is synthetic. Registries are mock lookups. Payments are test mode.
